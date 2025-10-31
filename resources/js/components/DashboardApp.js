@@ -2,18 +2,26 @@ import axios from 'axios';
 import AssertionChart from './AssertionChart.js';
 import AssertionSummaryStats from './AssertionSummaryStats.js';
 import AssertionTable from './AssertionTable.js';
+import VolumetricsChart from './VolumetricsChart.js';
+import VolumetricsSummaryStats from './VolumetricsSummaryStats.js';
 
 export default {
   name: 'DashboardApp',
   components: {
     AssertionChart,
     AssertionSummaryStats,
-    AssertionTable
+    AssertionTable,
+    VolumetricsChart,
+    VolumetricsSummaryStats
   },
   data() {
     return {
-      activeTab: 'assertions',
+      activeTab: 'volumetrics',
       assertionData: {
+        chartData: {},
+        metaData: {}
+      },
+      volumetricsData: {
         chartData: {},
         metaData: {}
       },
@@ -31,6 +39,7 @@ export default {
   },
   mounted() {
     this.fetchAssertionData();
+    this.fetchVolumetricsData();
   },
   methods: {
     async fetchAssertionData() {
@@ -46,6 +55,16 @@ export default {
         console.error('Error fetching assertion data:', err);
       } finally {
         this.loading = false;
+      }
+    },
+    async fetchVolumetricsData() {
+      try {
+        this.error = null;
+        const response = await axios.get('/api/volumetrics-data');
+        this.volumetricsData = response.data;
+      } catch (err) {
+        this.error = 'Failed to load volumetrics data. Please try again.';
+        console.error('Error fetching volumetrics data:', err);
       }
     },
     handleDateChange() {
@@ -144,9 +163,11 @@ export default {
           </div>
 
           <div v-show="activeTab === 'volumetrics'" class="space-y-6">
-            <div class="bg-gray-800 rounded-lg shadow p-6 text-center text-gray-400">
-              Volumetrics content coming soon...
-            </div>
+            <volumetrics-summary-stats :chart-data="volumetricsData.chartData" />
+            <volumetrics-chart
+              :chart-data="volumetricsData.chartData"
+              :meta-data="volumetricsData.metaData"
+            />
           </div>
         </template>
       </div>
